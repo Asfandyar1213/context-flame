@@ -1,0 +1,18 @@
+name: ContextFlame Context-Rot Gate
+on: [pull_request]
+
+jobs:
+  context-budget:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Check agent session context budgets
+        run: |
+          python3 -m contextflame check \
+            --db ~/.contextflame/sessions.db \
+            --max-utilization 70 \
+            --max-cost 1.00 \
+            --fail-on-bloat
