@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/mascot.jpg" alt="ContextFlame mascot" width="140" />
+<img src="https://raw.githubusercontent.com/Asfandyar1213/context-flame/main/assets/mascot.jpg" alt="ContextFlame mascot" width="140" />
 
 # ContextFlame
 
@@ -9,14 +9,15 @@
 Profile token burn · Auto-Shrink bloated tool outputs · Search what you compressed in SQLite FTS5 · Get CodeGraph hints · Gate context rot in CI/CD
 
 [![Python](https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org)
-[![Dependencies](https://img.shields.io/badge/dependencies-zero-brightgreen)](pyproject.toml)
-[![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-[![Version](https://img.shields.io/badge/version-1.0.0-orange)](pyproject.toml)
-[![Tests](https://img.shields.io/badge/tests-4%20passing-brightgreen)](tests/test_full_contextflame.py)
+[![Dependencies](https://img.shields.io/badge/dependencies-zero-brightgreen)](https://github.com/Asfandyar1213/context-flame/blob/main/pyproject.toml)
+[![License](https://img.shields.io/badge/license-MIT-blue)](https://github.com/Asfandyar1213/context-flame/blob/main/LICENSE)
+[![Version](https://img.shields.io/badge/version-1.0.1-orange)](https://github.com/Asfandyar1213/context-flame/blob/main/pyproject.toml)
+[![Tests](https://img.shields.io/badge/tests-4%20passing-brightgreen)](https://github.com/Asfandyar1213/context-flame/blob/main/tests/test_full_contextflame.py)
+[![PyPI](https://img.shields.io/badge/pypi-contextflame--cli-blue)](https://pypi.org/project/contextflame-cli/)
 
-<img src="assets/ui-preview.png" alt="ContextFlame dashboard: summary figures, one burn strip per turn, bloat alerts and FTS5 archive search" width="880" />
+<img src="https://raw.githubusercontent.com/Asfandyar1213/context-flame/main/assets/ui-preview.png" alt="ContextFlame dashboard: summary figures, one burn strip per turn, bloat alerts and FTS5 archive search" width="880" />
 
-<img src="assets/demo.gif" alt="Searching the archive for FATAL and finding the raw log line that was compressed out of the prompt" width="880" />
+<img src="https://raw.githubusercontent.com/Asfandyar1213/context-flame/main/assets/demo.gif" alt="Searching the archive for FATAL and finding the raw log line that was compressed out of the prompt" width="880" />
 
 </div>
 
@@ -129,7 +130,7 @@ python3 -m contextflame search "nav-item" --session my-refactor-branch
 python3 -m contextflame check --max-utilization 70 --max-cost 1.00 --fail-on-bloat
 ```
 
-Exit code `0` means pass, `1` means fail. The repository already ships this as a GitHub Action in [`.github/workflows/contextflame-gate.yml`](.github/workflows/contextflame-gate.yml).
+Exit code `0` means pass, `1` means fail. The repository already ships this as a GitHub Action in [`.github/workflows/contextflame-gate.yml`](https://github.com/Asfandyar1213/context-flame/blob/main/.github/workflows/contextflame-gate.yml).
 
 ## Command reference
 
@@ -297,7 +298,7 @@ No account, no cloud, no telemetry. The database is one SQLite file on your mach
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MIT. See [LICENSE](https://github.com/Asfandyar1213/context-flame/blob/main/LICENSE).
 
 <div align="center">
 <sub>Built by <a href="https://github.com/Asfandyar1213">Asfandyar1213</a></sub>

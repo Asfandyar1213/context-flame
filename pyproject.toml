@@ -4,11 +4,33 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "contextflame-cli"
-version = "1.0.0"
+version = "1.0.1"
 description = "All-in-one context-window profiler, compressor, FTS5 vault, and CI gate for AI agents"
 readme = "README.md"
 requires-python = ">=3.10"
 license = {text = "MIT"}
+authors = [{name = "Asfandyar1213", email = "76510598+Asfandyar1213@users.noreply.github.com"}]
+keywords = ["ai-agents", "context-window", "token-profiler", "llm-observability", "context-rot", "prompt-compression"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Software Development :: Debuggers",
+    "Topic :: System :: Monitoring",
+]
+
+[project.urls]
+Homepage = "https://github.com/Asfandyar1213/context-flame"
+Repository = "https://github.com/Asfandyar1213/context-flame"
+Issues = "https://github.com/Asfandyar1213/context-flame/issues"
+Changelog = "https://github.com/Asfandyar1213/context-flame/releases"
+PyPI = "https://pypi.org/project/contextflame-cli/"
 
 [project.scripts]
 contextflame = "contextflame.__main__:main"
