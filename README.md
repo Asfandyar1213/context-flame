@@ -14,7 +14,9 @@ Profile token burn · Auto-Shrink bloated tool outputs · Search what you compre
 [![Version](https://img.shields.io/badge/version-1.0.0-orange)](pyproject.toml)
 [![Tests](https://img.shields.io/badge/tests-4%20passing-brightgreen)](tests/test_full_contextflame.py)
 
-<img src="assets/ui-preview.png" alt="ContextFlame dashboard: KPI cards, turn-by-turn flamegraph, bloat alerts and FTS5 archive search" width="880" />
+<img src="assets/ui-preview.png" alt="ContextFlame dashboard: summary figures, one burn strip per turn, bloat alerts and FTS5 archive search" width="880" />
+
+<img src="assets/demo.gif" alt="Searching the archive for FATAL and finding the raw log line that was compressed out of the prompt" width="880" />
 
 </div>
 
@@ -65,9 +67,22 @@ Everything runs on `127.0.0.1`. The database is a local SQLite file. No account,
 | **Zero dependencies** | Pure Python 3.10+ standard library. `urllib`, `http.server`, `sqlite3`, `ast`. Nothing to install. |
 | **SSE streaming** | Streaming model responses pass through untouched, chunk by chunk. |
 
-## Quickstart
+## Install
 
-Requires **Python 3.10 or newer**. No packages to install.
+Requires **Python 3.10 or newer**. Nothing else.
+
+```bash
+# From source, works today
+git clone https://github.com/Asfandyar1213/context-flame.git
+cd context-flame && pip install -e .
+
+# From PyPI, once the first release lands
+pip install contextflame-cli
+```
+
+Either way the command is `contextflame`. You can also skip installing and run `python3 -m contextflame` in the repository folder.
+
+## Quickstart
 
 ### 1. Look at the demo (30 seconds)
 
@@ -223,7 +238,9 @@ tests/
 └── test_full_contextflame.py
 assets/
 ├── mascot.jpg
-└── ui-preview.png
+├── ui-preview.png
+├── demo.gif
+└── social-preview.png
 .github/workflows/contextflame-gate.yml
 LICENSE
 ```
@@ -238,11 +255,10 @@ python3 -m unittest discover -s tests -v
 
 The suite runs in about 1.5 seconds and covers the compressor (error lines kept verbatim), AST symbol extraction, FTS5 query safety, and a full end-to-end run: proxy → compression → FTS5 → dashboard API → SVG export → CI gate.
 
-Install as a command instead of `python3 -m`:
+Build the distribution packages:
 
 ```bash
-pip install -e .
-contextflame serve --demo
+python -m build
 ```
 
 ## Notes and limits
@@ -264,6 +280,20 @@ contextflame serve --demo
 ## Contributing
 
 Issues and pull requests are welcome. Keep it zero-dependency, keep the tests green, and keep the raw text recoverable.
+
+## For the launch
+
+One line, easy to repeat:
+
+> **Chrome DevTools for your agent's context window.**
+
+If you post it somewhere, these three things are worth showing:
+
+1. The demo above — it runs in 30 seconds with `python3 -m contextflame serve --demo`.
+2. The saving on one turn: **9,007 raw tokens cut to 1,801**, with the `FATAL` line still readable through the archive search.
+3. The CI gate, because it turns a soft rule into a green check on every pull request.
+
+No account, no cloud, no telemetry. The database is one SQLite file on your machine.
 
 ## License
 
