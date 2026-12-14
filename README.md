@@ -11,7 +11,7 @@ Profile token burn · Auto-Shrink bloated tool outputs · Search what you compre
 [![Python](https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org)
 [![Dependencies](https://img.shields.io/badge/dependencies-zero-brightgreen)](https://github.com/Asfandyar1213/context-flame/blob/main/pyproject.toml)
 [![License](https://img.shields.io/badge/license-MIT-blue)](https://github.com/Asfandyar1213/context-flame/blob/main/LICENSE)
-[![Version](https://img.shields.io/badge/version-1.0.1-orange)](https://github.com/Asfandyar1213/context-flame/blob/main/pyproject.toml)
+[![Version](https://img.shields.io/badge/version-1.0.2-orange)](https://github.com/Asfandyar1213/context-flame/blob/main/pyproject.toml)
 [![Tests](https://img.shields.io/badge/tests-4%20passing-brightgreen)](https://github.com/Asfandyar1213/context-flame/blob/main/tests/test_full_contextflame.py)
 [![PyPI](https://img.shields.io/badge/pypi-contextflame--cli-blue)](https://pypi.org/project/contextflame-cli/)
 
@@ -281,20 +281,6 @@ python -m build
 ## Contributing
 
 Issues and pull requests are welcome. Keep it zero-dependency, keep the tests green, and keep the raw text recoverable.
-
-## For the launch
-
-One line, easy to repeat:
-
-> **Chrome DevTools for your agent's context window.**
-
-If you post it somewhere, these three things are worth showing:
-
-1. The demo above — it runs in 30 seconds with `python3 -m contextflame serve --demo`.
-2. The saving on one turn: **9,007 raw tokens cut to 1,801**, with the `FATAL` line still readable through the archive search.
-3. The CI gate, because it turns a soft rule into a green check on every pull request.
-
-No account, no cloud, no telemetry. The database is one SQLite file on your machine.
 
 ## License
 
