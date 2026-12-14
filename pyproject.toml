@@ -12,3 +12,9 @@ license = {text = "MIT"}
 
 [project.scripts]
 contextflame = "contextflame.__main__:main"
+
+[tool.setuptools]
+packages = ["contextflame"]
+
+[tool.setuptools.package-data]
+contextflame = ["fonts/*.woff2"]
