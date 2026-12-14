@@ -165,8 +165,8 @@ Measured on the built-in demo session: **7,206 tokens saved** on the heaviest tu
 
 The dashboard is served on `127.0.0.1` and reads only the local database.
 
-- **KPI cards** — latest context size, window used, tokens saved, session cost (with the dollars saved next to it).
-- **Turn-by-turn flamegraph** — one stacked bar per turn, coloured by category.
+- **Summary figures** — context in the window, share of the window used, tokens Auto-Shrink kept out, and session cost with the dollars it saved.
+- **Burn strips** — one bar per turn on a shared scale, split into system, skills, tool schemas, tool output, file reads and history.
 - **Bloat alerts & CodeGraph hints** — the alerts for the latest turn, each with a fix command.
 - **FTS5 archive search** — full-text search over the raw tool output that was compressed away.
 - **Top token hogs** — the 10 largest segments of the latest turn, with a preview.
@@ -217,13 +217,15 @@ contextflame/
 ├── ui.py               Dashboard, JSON API, SVG export
 ├── ci_gate.py          Budget gate for CI/CD
 ├── codegraph_hints.py  AST / regex symbol extraction
-└── demo.py             Seeded demo session
+├── demo.py             Seeded demo session
+└── fonts/              Archivo + IBM Plex Mono (SIL OFL 1.1)
 tests/
 └── test_full_contextflame.py
 assets/
 ├── mascot.jpg
 └── ui-preview.png
 .github/workflows/contextflame-gate.yml
+LICENSE
 ```
 
 ## Development
@@ -250,6 +252,7 @@ contextflame serve --demo
 - Auto-Shrink changes what the model sees. Check any critical debug session before you trust a compressed result. The raw text is always in the archive.
 - Response bodies are passed through unchanged. ContextFlame profiles the **request** side only.
 - `check` reads whatever database you point it at. In CI, commit a fixture database or run the agent under the proxy in the same job.
+- The dashboard bundles Archivo and IBM Plex Mono so it looks the same offline. Both are under the SIL Open Font License; the license files sit next to the fonts in `contextflame/fonts/`.
 
 ## Roadmap
 
