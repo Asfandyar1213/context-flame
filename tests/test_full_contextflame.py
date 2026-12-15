@@ -39,6 +39,44 @@ class ContextFlameFullTests(unittest.TestCase):
             self.assertIn("Auth", names)
             self.assertIn("verify_token", names)
 
+    def test_codegraph_alert_shows_real_symbol_names(self) -> None:
+        body = "src/api/auth.py\n" + (
+            "class Auth:\n    pass\n\ndef verify_token(token: str) -> bool:\n    return True\n" * 4
+        )
+        payload = {
+            "model": "claude-sonnet-4",
+            "messages": [
+                {"role": "user", "content": body},
+                {"role": "user", "content": body},
+            ],
+        }
+        analysis = analyze_payload("anthropic", payload)
+        alerts = [a for a in analysis.alerts if a["rule"] == "repeated_file_read"]
+        self.assertEqual(len(alerts), 1)
+        alert = alerts[0]
+        self.assertIn("src/api/auth.py", alert["message"])
+        self.assertIn("verify_token", alert["message"])
+        self.assertIn("Auth", alert["message"])
+        self.assertEqual(alert["symbols"], ["Auth", "verify_token"])
+        self.assertIn("codegraph query src/api/auth.py", alert["suggestion"])
+        self.assertIn("for example Auth", alert["suggestion"])
+
+    def test_codegraph_alert_without_symbols_keeps_plain_suggestion(self) -> None:
+        body = "notes/plain.txt\n" + ("just some text without code\n" * 20)
+        payload = {
+            "model": "claude-sonnet-4",
+            "messages": [
+                {"role": "user", "content": body},
+                {"role": "user", "content": body},
+            ],
+        }
+        analysis = analyze_payload("anthropic", payload)
+        alerts = [a for a in analysis.alerts if a["rule"] == "repeated_file_read"]
+        self.assertEqual(len(alerts), 1)
+        self.assertEqual(alerts[0]["symbols"], [])
+        self.assertTrue(alerts[0]["suggestion"].startswith("npx @colbymchenry/codegraph query notes/plain.txt"))
+        self.assertNotIn("Symbols:", alerts[0]["message"])
+
     def test_fts5_handles_hyphens_and_paths_safely(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             store = SessionStore(Path(tmp) / "fts.db")
