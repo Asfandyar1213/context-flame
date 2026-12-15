@@ -1,3 +1,3 @@
-"""ContextFlame v1.0.2 — Context-window profiler & optimizer for AI agents."""
+"""ContextFlame v1.1.0 — Context-window profiler & optimizer for AI agents."""
 
-__version__ = "1.0.2"
+__version__ = "1.1.0"

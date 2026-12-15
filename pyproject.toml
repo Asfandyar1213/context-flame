@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "contextflame-cli"
-version = "1.0.2"
+version = "1.1.0"
 description = "All-in-one context-window profiler, compressor, FTS5 vault, and CI gate for AI agents"
 readme = "README.md"
 requires-python = ">=3.10"
