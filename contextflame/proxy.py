@@ -28,12 +28,14 @@ class ProxyConfig:
         openai_target: str = DEFAULT_TARGETS["openai"],
         compress_enabled: bool = False,
         headroom_url: str | None = None,
+        default_session: str = "default-session",
     ):
         self.store = store
         self.anthropic_target = anthropic_target.rstrip("/")
         self.openai_target = openai_target.rstrip("/")
         self.compress_enabled = compress_enabled
         self.headroom_url = headroom_url
+        self.default_session = default_session or "default-session"
 
 
 def make_proxy_handler(config: ProxyConfig):
@@ -56,7 +58,7 @@ def make_proxy_handler(config: ProxyConfig):
             length = int(self.headers.get("Content-Length", "0"))
             raw_body = self.rfile.read(length) if length > 0 else b""
             provider, upstream_url = self._resolve_upstream(self.path)
-            session_id = self.headers.get("X-ContextFlame-Session", "default-session")
+            session_id = self.headers.get("X-ContextFlame-Session") or config.default_session
 
             outbound_body = raw_body
             try:

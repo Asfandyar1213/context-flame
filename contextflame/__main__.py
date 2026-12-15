@@ -1,4 +1,4 @@
-"""Unified CLI for ContextFlame v1.0 (serve, search, check)."""
+"""Unified CLI for ContextFlame (serve, run, search, check)."""
 
 from __future__ import annotations
 
@@ -10,6 +10,7 @@ from pathlib import Path
 
 from .ci_gate import evaluate_ci_gate
 from .demo import seed_demo_session
+from .launcher import run_agent
 from .proxy import ProxyConfig, start_proxy_server
 from .storage import SessionStore
 from .ui import start_ui_server
@@ -30,6 +31,18 @@ def main(argv: list[str] | None = None) -> int:
     serve_p.add_argument("--compress", action="store_true", help="Enable Auto-Shrink compression on startup")
     serve_p.add_argument("--headroom-url", type=str, default=None, help="Optional headroom-ai sidecar URL")
 
+    run_p = sub.add_parser("run", help="Start proxy + dashboard and launch an agent (claude / codex) in one step")
+    run_p.add_argument("agent", nargs="?", default="claude", help="Agent command to launch (default: claude)")
+    run_p.add_argument("--port", type=int, default=8787)
+    run_p.add_argument("--ui-port", type=int, default=8788)
+    run_p.add_argument("--db", type=str, default=DEFAULT_DB)
+    run_p.add_argument("--session", type=str, default=None, help="Session name (default: current git branch)")
+    run_p.add_argument("--compress", action="store_true", help="Enable Auto-Shrink compression on startup")
+    run_p.add_argument("--headroom-url", type=str, default=None, help="Optional headroom-ai sidecar URL")
+    run_p.add_argument("--demo", action="store_true", help="Seed the demo session before launch")
+    run_p.add_argument("--no-open", action="store_true", help="Do not open the dashboard in the browser")
+    run_p.add_argument("agent_args", nargs=argparse.REMAINDER, help="Arguments passed through to the agent")
+
     search_p = sub.add_parser("search", help="Search archived raw tool outputs via SQLite FTS5")
     search_p.add_argument("query", type=str)
     search_p.add_argument("--db", type=str, default=DEFAULT_DB)
@@ -47,6 +60,28 @@ def main(argv: list[str] | None = None) -> int:
         args.cmd = "serve"
 
     store = SessionStore(args.db)
+
+    if args.cmd == "run":
+        if args.demo:
+            seed_demo_session(store)
+        agent_args = list(args.agent_args)
+        if agent_args and agent_args[0] == "--":
+            agent_args = agent_args[1:]
+        try:
+            return run_agent(
+                args.agent,
+                agent_args,
+                store,
+                port=args.port,
+                ui_port=args.ui_port,
+                compress=args.compress,
+                headroom_url=args.headroom_url,
+                session=args.session,
+                open_browser=not args.no_open,
+            )
+        except FileNotFoundError as exc:
+            print(f"Error: {exc}")
+            return 127
 
     if args.cmd == "search":
         results = store.search_archive(args.query, session_id=args.session)
