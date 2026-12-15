@@ -11,7 +11,7 @@ Profile token burn · Auto-Shrink bloated tool outputs · Search what you compre
 [![Python](https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org)
 [![Dependencies](https://img.shields.io/badge/dependencies-zero-brightgreen)](https://github.com/Asfandyar1213/context-flame/blob/main/pyproject.toml)
 [![License](https://img.shields.io/badge/license-MIT-blue)](https://github.com/Asfandyar1213/context-flame/blob/main/LICENSE)
-[![Version](https://img.shields.io/badge/version-1.0.2-orange)](https://github.com/Asfandyar1213/context-flame/blob/main/pyproject.toml)
+[![Version](https://img.shields.io/badge/version-1.1.0-orange)](https://github.com/Asfandyar1213/context-flame/blob/main/pyproject.toml)
 [![Tests](https://img.shields.io/badge/tests-4%20passing-brightgreen)](https://github.com/Asfandyar1213/context-flame/blob/main/tests/test_full_contextflame.py)
 [![PyPI](https://img.shields.io/badge/pypi-contextflame--cli-blue)](https://pypi.org/project/contextflame-cli/)
 
@@ -95,6 +95,18 @@ Open <http://127.0.0.1:8788>. You get a seeded 3-turn session: a log dump, a Pla
 
 ### 2. Profile your real agent
 
+One command starts the proxy, points the agent at it, names the session from your current git branch, opens the dashboard, and runs the agent:
+
+```bash
+contextflame run claude          # Claude Code
+contextflame run codex           # Codex
+contextflame run claude -- --resume
+```
+
+Put ContextFlame flags before the agent name: `--session NAME` sets the session name, `--compress` turns on Auto-Shrink, and `--no-open` skips the browser. Everything after the agent name goes to the agent.
+
+Or start the servers yourself:
+
 ```bash
 python3 -m contextflame serve --port 8787 --ui-port 8788 --compress
 ```
@@ -137,6 +149,8 @@ Exit code `0` means pass, `1` means fail. The repository already ships this as a
 ```
 contextflame serve  [--port 8787] [--ui-port 8788] [--db PATH]
                     [--demo] [--compress] [--headroom-url URL]
+contextflame run    [claude|codex] [--session NAME] [--no-open] [--port 8787]
+                    [--ui-port 8788] [--db PATH] [--compress] [--demo] [-- AGENT_ARGS...]
 contextflame search QUERY [--db PATH] [--session ID]
 contextflame check  [--db PATH] [--max-utilization 70] [--max-cost 2.00] [--fail-on-bloat]
 ```
@@ -225,7 +239,8 @@ ContextFlame combines ideas from three 2026 open-source agent tools, and stays c
 
 ```
 contextflame/
-├── __main__.py         CLI: serve, search, check
+├── __main__.py         CLI: serve, run, search, check
+├── launcher.py         Zero-config launcher for claude / codex
 ├── analyzer.py         Token attribution, model pricing, bloat rules
 ├── compressor.py       Auto-Shrink (JSON, DOM, logs) + headroom sidecar bridge
 ├── storage.py          SQLite: turns table + FTS5 archive
@@ -236,7 +251,8 @@ contextflame/
 ├── demo.py             Seeded demo session
 └── fonts/              Archivo + IBM Plex Mono (SIL OFL 1.1)
 tests/
-└── test_full_contextflame.py
+├── test_full_contextflame.py
+└── test_run_launcher.py
 assets/
 ├── mascot.jpg
 ├── ui-preview.png
