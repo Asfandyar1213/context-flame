@@ -10,6 +10,8 @@ from typing import Any
 
 
 JS_SYMBOL_RE = re.compile(r"^(?:export\s+)?(?:async\s+)?(?:function|class|const)\s+([A-Za-z0-9_]+)", re.M)
+PY_SYMBOL_RE = re.compile(r"^[ \t]*(?:async[ \t]+)?(?:def|class)[ \t]+([A-Za-z_][A-Za-z0-9_]*)", re.M)
+PY_CODE_START = ("def ", "async def ", "class ", "@", "import ", "from ")
 
 
 def is_codegraph_installed() -> bool:
@@ -22,17 +24,40 @@ def extract_symbols_from_file(file_path: str | Path) -> list[dict[str, Any]]:
     if not p.exists() or not p.is_file():
         return []
     text = p.read_text(encoding="utf-8", errors="replace")
+    return extract_symbols_from_text(text, p.suffix)
+
+
+def extract_symbols_from_text(text: str, suffix: str) -> list[dict[str, Any]]:
+    """Extract symbols from file text already present in a payload (same rules as extract_symbols_from_file)."""
     symbols: list[dict[str, Any]] = []
 
-    if p.suffix == ".py":
-        try:
-            tree = ast.parse(text)
+    if suffix == ".py":
+        # Tool output often starts with a header line (the file path), so try the raw text
+        # and then the text from the first code line before giving up.
+        candidates = [text]
+        lines = text.splitlines()
+        for i, line in enumerate(lines[:5]):
+            if line.strip().startswith(PY_CODE_START):
+                if i > 0:
+                    candidates.append("\n".join(lines[i:]))
+                break
+        parsed = False
+        for candidate in candidates:
+            try:
+                tree = ast.parse(candidate)
+            except SyntaxError:
+                continue
+            parsed = True
             for node in ast.walk(tree):
                 if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
                     symbols.append({"name": node.name, "kind": type(node).__name__, "line": node.lineno})
-        except SyntaxError:
-            pass
-    elif p.suffix in (".js", ".ts", ".jsx", ".tsx"):
+            if symbols:
+                break
+        if not parsed:
+            for m in PY_SYMBOL_RE.finditer(text):
+                line = text[: m.start()].count("\n") + 1
+                symbols.append({"name": m.group(1), "kind": "symbol", "line": line})
+    elif suffix in (".js", ".ts", ".jsx", ".tsx"):
         for m in JS_SYMBOL_RE.finditer(text):
             line = text[: m.start()].count("\n") + 1
             symbols.append({"name": m.group(1), "kind": "symbol", "line": line})

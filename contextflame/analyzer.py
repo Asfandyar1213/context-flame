@@ -4,8 +4,11 @@ from __future__ import annotations
 
 import json
 import re
-from dataclasses import dataclass, asdict
+from dataclasses import dataclass, asdict, field
+from pathlib import Path
 from typing import Any
+
+from .codegraph_hints import extract_symbols_from_file, extract_symbols_from_text
 
 
 MODEL_CONTEXT_WINDOWS = {
@@ -73,6 +76,7 @@ class BloatAlert:
     message: str
     tokens_wasted: int
     suggestion: str = ""
+    symbols: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -134,6 +138,7 @@ def analyze_payload(
 
     tool_call_names: dict[str, str] = {}
     file_read_counts: dict[str, int] = {}
+    file_read_contents: dict[str, str] = {}
 
     for msg in payload.get("messages") or []:
         role = msg.get("role", "user")
@@ -183,6 +188,7 @@ def analyze_payload(
                     cat, lbl = _classify_text_source(t)
                     if cat == "file_reads":
                         file_read_counts[lbl] = file_read_counts.get(lbl, 0) + 1
+                        file_read_contents[lbl] = t
                         lbl = f"file:{lbl}"
                     segments.append(Segment(cat, lbl, estimate_tokens(t), len(t), t[:160]))
         else:
@@ -191,6 +197,7 @@ def analyze_payload(
                 cat, lbl = _classify_text_source(t)
                 if cat == "file_reads":
                     file_read_counts[lbl] = file_read_counts.get(lbl, 0) + 1
+                    file_read_contents[lbl] = t
                     lbl = f"file:{lbl}"
                 segments.append(Segment(cat, lbl, estimate_tokens(t), len(t), t[:160]))
 
@@ -230,13 +237,31 @@ def analyze_payload(
     for fname, count in file_read_counts.items():
         if count >= 2:
             file_toks = sum(s.tokens for s in segments if s.label == f"file:{fname}")
+            symbols: list[str] = []
+            try:
+                content = file_read_contents.get(fname, "")
+                extracted = extract_symbols_from_text(content, Path(fname).suffix)
+                if not extracted:
+                    extracted = extract_symbols_from_file(fname)
+                for sym in extracted:
+                    if sym["name"] not in symbols:
+                        symbols.append(sym["name"])
+            except Exception:
+                symbols = []
+            message = f"file:{fname} was loaded {count}x ({file_toks:,} tokens)."
+            suggestion = f"npx @colbymchenry/codegraph query {fname}"
+            if symbols:
+                shown = ", ".join(symbols[:8])
+                message += f" Symbols: {shown}."
+                suggestion += f" (for example {symbols[0]})"
             alerts.append(
                 BloatAlert(
                     severity="medium",
                     rule="repeated_file_read",
-                    message=f"file:{fname} was loaded {count}x ({file_toks:,} tokens).",
+                    message=message,
                     tokens_wasted=int(file_toks * ((count - 1) / count)),
-                    suggestion=f"npx @colbymchenry/codegraph query {fname}",
+                    suggestion=suggestion,
+                    symbols=symbols[:8],
                 )
             )
     if util_pct >= 65.0:
